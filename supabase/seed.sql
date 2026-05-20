@@ -14,7 +14,8 @@ VALUES
     (gen_random_uuid(), 'Stratégies simples', 'strategies', 'Construire des plans de trading simples et efficaces', 5, 'Target', 'hsl(350,70%,55%)', NOW()),
     (gen_random_uuid(), 'Gestion du risque', 'gestion-risque', 'Protéger son capital avant tout', 6, 'Shield', 'hsl(0,70%,50%)', NOW()),
     (gen_random_uuid(), 'Analyse complète', 'analyse-complete', 'Apprendre à faire une analyse de marché structurée', 7, 'Search', 'hsl(190,80%,50%)', NOW()),
-    (gen_random_uuid(), 'Pratique guidée', 'pratique-guidee', 'Appliquer les connaissances sur des cas concrets', 8, 'Play', 'hsl(170,60%,45%)', NOW());
+    (gen_random_uuid(), 'Pratique guidée', 'pratique-guidee', 'Appliquer les connaissances sur des cas concrets', 8, 'Play', 'hsl(170,60%,45%)', NOW())
+ON CONFLICT DO NOTHING;
 
 -- --------------------------------------------------------
 -- LEVEL 1: FONDATIONS ABSOLUES - Lessons
@@ -1018,7 +1019,8 @@ VALUES
         }
     }$CONTENT$::jsonb,
     14, 5, NOW()
-);
+)
+ON CONFLICT DO NOTHING;
 
 -- --------------------------------------------------------
 -- QUIZZES (8 quizzes - one per level)
@@ -1032,7 +1034,8 @@ VALUES
     (gen_random_uuid(), null, (SELECT id FROM public.learning_levels WHERE slug = 'strategies'), 'Quiz : Stratégies simples', 'Teste tes connaissances sur les stratégies de trading', 70, NOW()),
     (gen_random_uuid(), null, (SELECT id FROM public.learning_levels WHERE slug = 'gestion-risque'), 'Quiz : Gestion du risque', 'Vérifie si tu maîtrises la protection du capital', 70, NOW()),
     (gen_random_uuid(), null, (SELECT id FROM public.learning_levels WHERE slug = 'analyse-complete'), 'Quiz : Analyse complète', 'Teste ta capacité à faire une analyse structurée', 70, NOW()),
-    (gen_random_uuid(), null, (SELECT id FROM public.learning_levels WHERE slug = 'pratique-guidee'), 'Quiz : Pratique guidée', 'Évalue ton application des concepts sur des cas concrets', 70, NOW());
+    (gen_random_uuid(), null, (SELECT id FROM public.learning_levels WHERE slug = 'pratique-guidee'), 'Quiz : Pratique guidée', 'Évalue ton application des concepts sur des cas concrets', 70, NOW())
+ON CONFLICT DO NOTHING;
 
 -- --------------------------------------------------------
 -- QUIZ QUESTIONS for Level 1: Fondations
@@ -1051,7 +1054,8 @@ SELECT gen_random_uuid(), q.id, 'Pourquoi la majorité des débutants perdent de
 FROM public.quizzes q WHERE q.level_id = (SELECT id FROM public.learning_levels WHERE slug = 'fondations')
 UNION ALL
 SELECT gen_random_uuid(), q.id, 'Que signifie ''aller long'' (go long) ?', '["Acheter dans l''espoir que le prix monte", "Vendre dans l''espoir que le prix baisse", "Ne rien faire", "Fermer une position"]'::jsonb, 0, 'Aller long signifie acheter un actif en espérant que son prix augmente pour pouvoir le revendre plus cher.', 5, NOW()
-FROM public.quizzes q WHERE q.level_id = (SELECT id FROM public.learning_levels WHERE slug = 'fondations');
+FROM public.quizzes q WHERE q.level_id = (SELECT id FROM public.learning_levels WHERE slug = 'fondations')
+ON CONFLICT DO NOTHING;
 
 -- --------------------------------------------------------
 -- QUIZ QUESTIONS for Level 2: Lecture graphique
@@ -1070,23 +1074,25 @@ SELECT gen_random_uuid(), q.id, 'Sur quel type de graphique chaque période est-
 FROM public.quizzes q WHERE q.level_id = (SELECT id FROM public.learning_levels WHERE slug = 'lecture-graphique')
 UNION ALL
 SELECT gen_random_uuid(), q.id, 'Qu''est-ce qu''une correction dans un marché en tendance ?', '["Un mouvement temporaire à l''envers de la tendance principale", "Un changement de tendance", "Une panne du marché", "Une nouvelle hausse"]'::jsonb, 0, 'Une correction est un mouvement temporaire contre la tendance principale avant que le mouvement initial ne reprenne.', 5, NOW()
-FROM public.quizzes q WHERE q.level_id = (SELECT id FROM public.learning_levels WHERE slug = 'lecture-graphique');
+FROM public.quizzes q WHERE q.level_id = (SELECT id FROM public.learning_levels WHERE slug = 'lecture-graphique')
+ON CONFLICT DO NOTHING;
 
 -- --------------------------------------------------------
 -- EXERCISES
 -- --------------------------------------------------------
 INSERT INTO public.exercises (id, title, description, type, content, level_id, difficulty, created_at)
 VALUES
-    (gen_random_uuid(), 'Identifier la tendance', 'Regarde ce graphique et dis-moi quelle est la tendance principale.', 'trend', '{"question": "Quelle est la tendance sur ce graphique ?", "options": ["Haussière", "Baissière", "Range"], "correctAnswer": 0, "explanation": "Le prix fait des sommets et des creux de plus en plus hauts. C''est une tendance haussière."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'structure-marche'), 1, NOW()),
-    (gen_random_uuid(), 'Tendance baissière', 'Analyse ce graphique et identifie la tendance.', 'trend', '{"question": "Quelle est la tendance ici ?", "options": ["Haussière", "Baissière", "Range"], "correctAnswer": 1, "explanation": "Les sommets et les creux descendent progressivement. C''est une tendance baissière."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'structure-marche'), 1, NOW()),
-    (gen_random_uuid(), 'Reconnaître un support', 'Où se trouve la zone de support sur ce graphique ?', 'support_resistance', '{"question": "Clique sur la zone de support", "options": ["Zone A (100)", "Zone B (105)", "Zone C (110)"], "correctAnswer": 0, "explanation": "Le prix rebondit plusieurs fois sur la zone de 100. C''est un support clair."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'supports-resistances'), 1, NOW()),
-    (gen_random_uuid(), 'Reconnaître une résistance', 'Identifie la résistance sur ce graphique.', 'support_resistance', '{"question": "Où se trouve la résistance ?", "options": ["Zone A (100)", "Zone B (105)", "Zone C (110)"], "correctAnswer": 2, "explanation": "Le prix bute plusieurs fois contre 110 sans parvenir à le dépasser durablement. C''est une résistance."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'supports-resistances'), 1, NOW()),
-    (gen_random_uuid(), 'Bougie haussière ou baissière ?', 'Analyse cette bougie et identifie sa nature.', 'candlestick', '{"question": "Cette bougie est-elle haussière ou baissière ?", "options": ["Haussière", "Baissière"], "correctAnswer": 0, "explanation": "Le prix a clôturé au-dessus de son ouverture, formant une bougie haussière."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'lecture-graphique'), 1, NOW()),
-    (gen_random_uuid(), 'Bougie baissière', 'Quel type de bougie vois-tu ici ?', 'candlestick', '{"question": "Cette bougie est-elle haussière ou baissière ?", "options": ["Haussière", "Baissière"], "correctAnswer": 1, "explanation": "Le prix a clôturé en dessous de son ouverture. C''est une bougie baissière."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'lecture-graphique'), 1, NOW()),
-    (gen_random_uuid(), 'Identifier un BOS', 'Où vois-tu un Break of Structure sur ce graphique ?', 'bos_choch', '{"question": "Où se produit le BOS ?", "options": ["Point A", "Point B", "Point C"], "correctAnswer": 1, "explanation": "Le BOS se produit quand le prix casse le dernier creux dans une tendance baissière, signalant un changement de structure."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'structure-marche'), 2, NOW()),
-    (gen_random_uuid(), 'Identifier un CHoCH', 'Où vois-tu un Change of Character ?', 'bos_choch', '{"question": "Où se produit le CHoCH ?", "options": ["Point A", "Point B", "Point C"], "correctAnswer": 0, "explanation": "Le CHoCH se produit quand le prix casse le dernier creux précédent dans une tendance haussière, signalant un changement de caractère."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'structure-marche'), 2, NOW()),
-    (gen_random_uuid(), 'Décision de trading : Achat, Vente ou Attendre ?', 'Face à ce scénario, que ferais-tu ?', 'trade_decision', '{"question": "Le prix est en tendance haussière, fait un pullback sur un support. Que fais-tu ?", "options": ["Acheter", "Vendre", "Attendre"], "correctAnswer": 0, "explanation": "Un pullback sur un support dans une tendance haussière est souvent une bonne opportunité d''achat, à condition d''avoir une confirmation."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'strategies'), 2, NOW()),
-    (gen_random_uuid(), 'Décision de trading : Le range', 'Le prix est en range sans signal clair.', 'trade_decision', '{"question": "Le prix évolue en range sans direction claire. Que fais-tu ?", "options": ["Acheter en bas du range", "Vendre en haut du range", "Attendre un breakout confirmé"], "correctAnswer": 2, "explanation": "Dans un range sans confirmation, il est plus sûr d''attendre un breakout confirmé avec volume avant de prendre position."}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'strategies'), 2, NOW());
+    (gen_random_uuid(), 'Identifier la tendance', 'Regarde ce graphique et dis-moi quelle est la tendance principale.', 'trend', '{"question": "Quelle est la tendance sur ce graphique ?", "options": ["Haussière", "Baissière", "Range"], "correctAnswer": 0, "explanation": "Le prix fait des sommets et des creux de plus en plus hauts. C''est une tendance haussière.", "chartType": "uptrend", "visualKey": "bullishTrend"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'structure-marche'), 1, NOW()),
+    (gen_random_uuid(), 'Tendance baissière', 'Analyse ce graphique et identifie la tendance.', 'trend', '{"question": "Quelle est la tendance ici ?", "options": ["Haussière", "Baissière", "Range"], "correctAnswer": 1, "explanation": "Les sommets et les creux descendent progressivement. C''est une tendance baissière.", "chartType": "downtrend", "visualKey": "bearishTrend"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'structure-marche'), 1, NOW()),
+    (gen_random_uuid(), 'Reconnaître un support', 'Où se trouve la zone de support sur ce graphique ?', 'support_resistance', '{"question": "Clique sur la zone de support", "options": ["Zone A (100)", "Zone B (105)", "Zone C (110)"], "correctAnswer": 0, "explanation": "Le prix rebondit plusieurs fois sur la zone de 100. C''est un support clair.", "visualKey": "supportResistance"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'supports-resistances'), 1, NOW()),
+    (gen_random_uuid(), 'Reconnaître une résistance', 'Identifie la résistance sur ce graphique.', 'support_resistance', '{"question": "Où se trouve la résistance ?", "options": ["Zone A (100)", "Zone B (105)", "Zone C (110)"], "correctAnswer": 2, "explanation": "Le prix bute plusieurs fois contre 110 sans parvenir à le dépasser durablement. C''est une résistance.", "visualKey": "supportResistance"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'supports-resistances'), 1, NOW()),
+    (gen_random_uuid(), 'Bougie haussière ou baissière ?', 'Analyse cette bougie et identifie sa nature.', 'candlestick', '{"question": "Cette bougie est-elle haussière ou baissière ?", "options": ["Haussière", "Baissière"], "correctAnswer": 0, "explanation": "Le prix a clôturé au-dessus de son ouverture, formant une bougie haussière.", "visualKey": "candlestickBasics"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'lecture-graphique'), 1, NOW()),
+    (gen_random_uuid(), 'Bougie baissière', 'Quel type de bougie vois-tu ici ?', 'candlestick', '{"question": "Cette bougie est-elle haussière ou baissière ?", "options": ["Haussière", "Baissière"], "correctAnswer": 1, "explanation": "Le prix a clôturé en dessous de son ouverture. C''est une bougie baissière.", "visualKey": "candlestickBasics"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'lecture-graphique'), 1, NOW()),
+    (gen_random_uuid(), 'Identifier un BOS', 'Où vois-tu un Break of Structure sur ce graphique ?', 'bos_choch', '{"question": "Où se produit le BOS ?", "options": ["Point A", "Point B", "Point C"], "correctAnswer": 1, "explanation": "Le BOS se produit quand le prix casse le dernier sommet dans une tendance haussière, signalant la continuation de la tendance.", "chartType": "bos", "visualKey": "bos"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'structure-marche'), 2, NOW()),
+    (gen_random_uuid(), 'Identifier un CHoCH', 'Où vois-tu un Change of Character ?', 'bos_choch', '{"question": "Où se produit le CHoCH ?", "options": ["Point A", "Point B", "Point C"], "correctAnswer": 0, "explanation": "Le CHoCH apparaît lorsque le prix casse le dernier creux important après une tendance haussière. C''est le premier signe que les vendeurs peuvent reprendre la main.", "chartType": "choch", "visualKey": "choch"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'structure-marche'), 2, NOW()),
+    (gen_random_uuid(), 'Décision de trading : Achat, Vente ou Attendre ?', 'Face à ce scénario, que ferais-tu ?', 'trade_decision', '{"question": "Le prix est en tendance haussière, fait un pullback sur un support. Que fais-tu ?", "options": ["Acheter", "Vendre", "Attendre"], "correctAnswer": 0, "explanation": "Un pullback sur un support dans une tendance haussière est souvent une bonne opportunité d''achat, à condition d''avoir une confirmation.", "scenario": "Le prix est en tendance haussière claire avec des sommets et creux ascendants. Il vient de faire un pullback sur l''ancienne résistance devenue support.", "chartType": "uptrend", "visualKey": "bullishTrend"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'strategies'), 2, NOW()),
+    (gen_random_uuid(), 'Décision de trading : Le range', 'Le prix est en range sans signal clair.', 'trade_decision', '{"question": "Le prix évolue en range sans direction claire. Que fais-tu ?", "options": ["Acheter en bas du range", "Vendre en haut du range", "Attendre un breakout confirmé"], "correctAnswer": 2, "explanation": "Dans un range sans confirmation, il est plus sûr d''attendre un breakout confirmé avec volume avant de prendre position.", "scenario": "Le prix oscille entre 100 et 120 depuis plusieurs semaines sans direction claire. Aucune tendance n''est établie.", "chartType": "range", "visualKey": "rangeMarket"}'::jsonb, (SELECT id FROM public.learning_levels WHERE slug = 'strategies'), 2, NOW())
+ON CONFLICT DO NOTHING;
 
 -- --------------------------------------------------------
 -- BADGES
@@ -1100,7 +1106,8 @@ VALUES
     (gen_random_uuid(), 'Discipline de Fer', 'Tu as utilisé ton journal 7 jours de suite', 'Shield', 'red', 'Use journal 7 days in a row', NOW()),
     (gen_random_uuid(), 'Gestionnaire du Risque', 'Tu maîtrises la gestion du risque', 'Calculator', 'orange', 'Complete Level 6', NOW()),
     (gen_random_uuid(), 'Analyste Débutant', 'Tu sais faire une analyse complète', 'Search', 'cyan', 'Complete Level 7', NOW()),
-    (gen_random_uuid(), 'Planificateur Sérieux', 'Tu as créé 5 plans de trade', 'Clipboard', 'teal', 'Create 5 trade plans', NOW());
+    (gen_random_uuid(), 'Planificateur Sérieux', 'Tu as créé 5 plans de trade', 'Clipboard', 'teal', 'Create 5 trade plans', NOW())
+ON CONFLICT DO NOTHING;
 
 -- --------------------------------------------------------
 -- GLOSSARY TERMS
@@ -1138,4 +1145,5 @@ VALUES
     (gen_random_uuid(), 'Drawdown', 'La baisse maximale du capital par rapport à son pic le plus récent, exprimée en pourcentage.', 'Après une série de pertes, son drawdown a atteint 15%.', 3, 'drawdown', NOW()),
     (gen_random_uuid(), 'Overtrading', 'La pratique consistant à effectuer trop de trades, souvent due à l''impatience ou à la vengeance émotionnelle.', 'Son overtrading après une perte a érodé 20% de son capital en une journée.', 3, 'overtrading', NOW()),
     (gen_random_uuid(), 'Backtest', 'L''analyse rétrospective d''une stratégie de trading sur des données historiques.', 'Le backtest de sa stratégie sur 5 ans montre un winrate de 55%.', 3, 'backtest', NOW()),
-    (gen_random_uuid(), 'Journal de trading', 'Un registre détaillé de tous les trades effectués, incluant les raisons, les émotions et les résultats.', 'Son journal de trading lui a révélé qu''il perdait systématiquement le vendredi.', 2, 'journal-de-trading', NOW());
+    (gen_random_uuid(), 'Journal de trading', 'Un registre détaillé de tous les trades effectués, incluant les raisons, les émotions et les résultats.', 'Son journal de trading lui a révélé qu''il perdait systématiquement le vendredi.', 2, 'journal-de-trading', NOW())
+ON CONFLICT DO NOTHING;

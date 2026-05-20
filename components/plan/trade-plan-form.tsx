@@ -201,7 +201,7 @@ export function TradePlanForm({ onSubmit }: TradePlanFormProps) {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <section className="rounded-xl border border-border p-4">
+      <section className="rounded-xl border border-border bg-card/50 p-4">
         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Contexte du marché
         </h3>
@@ -209,11 +209,14 @@ export function TradePlanForm({ onSubmit }: TradePlanFormProps) {
           <div className="flex flex-col gap-2">
             <Label htmlFor="market">Marché choisi</Label>
             <Input id="market" name="market" placeholder="EUR/USD" required />
+            <p className="text-xs text-muted-foreground">
+              La paire ou l&apos;actif que tu envisages de trader.
+            </p>
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="trend">Tendance observée</Label>
             <Select name="trend" required>
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Choisir..." />
               </SelectTrigger>
               <SelectContent>
@@ -227,7 +230,7 @@ export function TradePlanForm({ onSubmit }: TradePlanFormProps) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border p-4">
+      <section className="rounded-xl border border-border bg-card/50 p-4">
         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Zones et scénarios
         </h3>
@@ -239,6 +242,9 @@ export function TradePlanForm({ onSubmit }: TradePlanFormProps) {
               name="key_zone"
               placeholder="Décris la zone de support ou résistance..."
             />
+            <p className="text-xs text-muted-foreground">
+              Indique le niveau de prix le plus important pour ta décision.
+            </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
@@ -261,7 +267,7 @@ export function TradePlanForm({ onSubmit }: TradePlanFormProps) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border p-4">
+      <section className="rounded-xl border border-border bg-card/50 p-4">
         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Plan d&apos;exécution
         </h3>
@@ -273,6 +279,9 @@ export function TradePlanForm({ onSubmit }: TradePlanFormProps) {
               name="expected_signal"
               placeholder="Quel signal cherches-tu pour entrer ?"
             />
+            <p className="text-xs text-muted-foreground">
+              Décris la configuration ou la pattern que tu attends.
+            </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="flex flex-col gap-2">
@@ -321,11 +330,14 @@ export function TradePlanForm({ onSubmit }: TradePlanFormProps) {
               placeholder="1.0"
               required
             />
+            <p className="text-xs text-muted-foreground">
+              Recommandé : 1 à 2 % maximum par trade.
+            </p>
           </div>
         </div>
       </section>
 
-      <section className="rounded-xl border border-border p-4">
+      <section className="rounded-xl border border-border bg-card/50 p-4">
         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Décision
         </h3>

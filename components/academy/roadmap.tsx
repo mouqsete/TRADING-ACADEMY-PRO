@@ -14,12 +14,12 @@ import {
   ChevronUp,
   BookOpen,
   CheckCircle,
-  GraduationCap,
+  BarChart3,
 } from "lucide-react"
 
 interface RoadmapProps {
-  levels: any[]
-  lessons: any[]
+  levels: { id: string; title: string; description: string; color: string; order_index: number }[]
+  lessons: { id: string; level_id: string; title: string; slug: string; estimated_minutes: number; order_index: number }[]
   userProgress: {
     currentLevel: string
     completedLessons: string[]
@@ -61,16 +61,26 @@ export function Roadmap({ levels, lessons, userProgress }: RoadmapProps) {
           .filter((l) => l.level_id === level.id)
           .sort((a, b) => a.order_index - b.order_index)
 
+        const difficultyLabel =
+          index < 2 ? "Facile" : index < 5 ? "Moyen" : "Avancé"
+        const difficultyBadgeClass =
+          index < 2
+            ? "bg-emerald-500/10 text-emerald-400"
+            : index < 5
+            ? "bg-amber-500/10 text-amber-400"
+            : "bg-rose-500/10 text-rose-400"
+
         return (
           <motion.div
             key={level.id}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
+            transition={{ delay: index * 0.08, duration: 0.4 }}
+            whileHover={unlocked ? { scale: 1.01 } : undefined}
           >
             <Card
               className={cn(
-                "relative overflow-hidden transition-all",
+                "relative overflow-hidden border-border/50 shadow-sm transition-all duration-300 hover:shadow-lg hover:border-primary/20",
                 unlocked ? "gradient-card" : "opacity-70"
               )}
             >
@@ -108,16 +118,41 @@ export function Roadmap({ levels, lessons, userProgress }: RoadmapProps) {
                       <CardTitle className="text-base md:text-lg">
                         {level.title}
                       </CardTitle>
-                      {!unlocked && (
-                        <Badge variant="secondary" className="shrink-0">
-                          <Lock className="mr-1 size-3" />
-                          Verrouillé
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant="secondary"
+                          className={cn("shrink-0", difficultyBadgeClass)}
+                        >
+                          {difficultyLabel}
                         </Badge>
-                      )}
+                        {!unlocked && (
+                          <Badge variant="secondary" className="shrink-0">
+                            <Lock className="mr-1 size-3" />
+                            Verrouillé
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
                       {level.description}
                     </p>
+
+                    {/* Preview visual */}
+                    {unlocked && (
+                      <div className="mt-3 flex items-center gap-2">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/5">
+                          <BarChart3 className="size-4 text-primary/60" />
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {progress.total} leçon{progress.total > 1 ? "s" : ""} • ~
+                          {levelLessons.reduce(
+                            (acc: number, l: { estimated_minutes?: number }) => acc + (l.estimated_minutes || 0),
+                            0
+                          )}{" "}
+                          min
+                        </span>
+                      </div>
+                    )}
 
                     {/* Progress */}
                     {unlocked && (
@@ -163,7 +198,7 @@ export function Roadmap({ levels, lessons, userProgress }: RoadmapProps) {
               {isExpanded && unlocked && (
                 <CardContent className="pt-0">
                   <div className="ml-16 space-y-2 md:ml-20">
-                    {levelLessons.map((lesson: any) => {
+                    {levelLessons.map((lesson: { id: string; title: string; slug: string; estimated_minutes: number }) => {
                       const completed = completedSet.has(lesson.id)
                       return (
                         <Link

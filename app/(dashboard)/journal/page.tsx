@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { AnimatePresence } from "framer-motion"
 import {
   getJournalEntries,
   createJournalEntry,
@@ -27,33 +27,48 @@ export default function JournalPage() {
   const [dialogOpen, setDialogOpen] = React.useState(false)
   const [notes, setNotes] = React.useState("")
 
+  // Load notes from localStorage only once
+  const notesLoaded = React.useRef(false)
   React.useEffect(() => {
+    if (notesLoaded.current) return
+    notesLoaded.current = true
     const saved = localStorage.getItem("trading_journal_notes")
-    if (saved) setNotes(saved)
+    if (saved) {
+      // Use startTransition to avoid synchronous setState in effect
+      React.startTransition(() => {
+        setNotes(saved)
+      })
+    }
   }, [])
 
   React.useEffect(() => {
     localStorage.setItem("trading_journal_notes", notes)
   }, [notes])
 
-  async function loadEntries() {
-    setLoading(true)
-    const result = await getJournalEntries()
-    if (result.success && result.data) {
-      setEntries(result.data)
-    }
-    setLoading(false)
-  }
-
+  // Load entries once on mount
+  const entriesLoaded = React.useRef(false)
   React.useEffect(() => {
-    loadEntries()
+    if (entriesLoaded.current) return
+    entriesLoaded.current = true
+    async function init() {
+      setLoading(true)
+      const result = await getJournalEntries()
+      if (result.success && result.data) {
+        setEntries(result.data)
+      }
+      setLoading(false)
+    }
+    void init()
   }, [])
 
   async function handleSubmit(formData: FormData) {
     const result = await createJournalEntry(formData)
     if (result.success) {
       setDialogOpen(false)
-      await loadEntries()
+      const result2 = await getJournalEntries()
+      if (result2.success && result2.data) {
+        setEntries(result2.data)
+      }
     }
     return result
   }
@@ -164,7 +179,9 @@ export default function JournalPage() {
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Mes trades</h2>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger render={<Button>Ajouter un trade</Button>} />
+          <DialogTrigger>
+            <Button>Ajouter un trade</Button>
+          </DialogTrigger>
           <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Ajouter un trade</DialogTitle>
@@ -183,7 +200,9 @@ export default function JournalPage() {
             Ton journal est vide. Ajoute ton premier trade d&apos;apprentissage.
           </p>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger render={<Button size="sm">Ajouter un trade</Button>} />
+            <DialogTrigger>
+              <Button size="sm">Ajouter un trade</Button>
+            </DialogTrigger>
             <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Ajouter un trade</DialogTitle>

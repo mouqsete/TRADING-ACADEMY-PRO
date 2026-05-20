@@ -1,12 +1,12 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { cn } from "@/lib/utils";
-import { Sidebar } from "./sidebar";
-import { BottomNav } from "./bottom-nav";
+import { useState } from "react"
+import { cn } from "@/lib/utils"
+import { Sidebar } from "./sidebar"
+import { BottomNav } from "./bottom-nav"
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(true)
 
   return (
     <div className="flex min-h-screen">
@@ -14,12 +14,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <main
         className={cn(
           "flex-1 transition-all duration-300 pb-16 md:pb-0",
-          expanded ? "md:pl-72" : "md:pl-16"
+          expanded ? "md:pl-64" : "md:pl-[68px]"
         )}
       >
         {children}
       </main>
       <BottomNav />
     </div>
-  );
+  )
 }

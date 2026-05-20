@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import type { Quiz, QuizQuestion, QuizAttempt } from '@/types';
+import type { QuizAttempt } from '@/types';
 
 export async function getQuizByLesson(lessonId: string) {
   const supabase = await createClient();
@@ -88,11 +88,29 @@ export async function getQuizWithQuestions(quizId: string) {
     .single();
   
   if (!quiz) return null;
-  
-  const q = quiz as any;
+
+  interface SupabaseQuestion {
+    id: string
+    question: string
+    options: unknown
+    correct_answer: number
+    explanation: string
+    order_index: number
+  }
+
+  interface SupabaseQuiz {
+    id: string
+    title: string
+    description: string | null
+    passing_score: number
+    lesson_id: string | null
+    quiz_questions: SupabaseQuestion[]
+  }
+
+  const q = quiz as unknown as SupabaseQuiz;
   const questions = (q.quiz_questions || [])
-    .sort((a: any, b: any) => a.order_index - b.order_index);
-  
+    .sort((a, b) => a.order_index - b.order_index);
+
   // Get lesson info if linked
   let lessonSlug = '';
   if (q.lesson_id) {
@@ -103,7 +121,7 @@ export async function getQuizWithQuestions(quizId: string) {
       .single();
     lessonSlug = lesson?.slug || '';
   }
-  
+
   return {
     id: q.id,
     title: q.title,
@@ -111,10 +129,10 @@ export async function getQuizWithQuestions(quizId: string) {
     passing_score: q.passing_score,
     lessonId: q.lesson_id,
     lessonSlug,
-    questions: questions.map((ques: any) => ({
+    questions: questions.map((ques) => ({
       id: ques.id,
       question: ques.question,
-      options: Array.isArray(ques.options) ? ques.options : [],
+      options: Array.isArray(ques.options) ? ques.options as string[] : [],
       correct_answer: ques.correct_answer,
       explanation: ques.explanation,
     })),

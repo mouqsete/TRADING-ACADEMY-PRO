@@ -300,6 +300,9 @@ export interface QuizQuestion {
   correct_answer: number
   explanation: string
   order_index: number
+  visual_key?: string | null
+  visual_title?: string | null
+  visual_caption?: string | null
 }
 
 export interface QuizAttempt {
@@ -317,6 +320,7 @@ export interface Exercise {
   description: string
   type: string
   content: ExerciseContent
+  visual_key?: string
   level_id: string | null
   lesson_id: string | null
   difficulty: number
@@ -331,6 +335,9 @@ export interface ExerciseContent {
   correctAnswer?: number
   zones?: ZoneData[]
   explanation: string
+  visualKey?: string
+  chartType?: 'uptrend' | 'downtrend' | 'range' | 'bos' | 'choch'
+  scenario?: string
 }
 
 export interface CandleData {

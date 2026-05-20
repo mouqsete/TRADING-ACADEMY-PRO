@@ -6,7 +6,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   BrainCircuit,
@@ -15,6 +14,17 @@ import {
   XCircle,
   HelpCircle,
 } from "lucide-react"
+import type { QuizAttempt, LearningLevel } from "@/types"
+
+interface QuizWithCount {
+  id: string
+  lesson_id: string | null
+  level_id: string | null
+  title: string
+  description: string | null
+  passing_score: number
+  quiz_questions: { count: number }[]
+}
 
 export default async function QuizPage() {
   const supabase = await createClient()
@@ -33,20 +43,18 @@ export default async function QuizPage() {
     ? await supabase.from('quiz_attempts').select('*').eq('user_id', user.id)
     : { data: [] }
 
-  const attemptsByQuiz = new Map<string, any[]>()
+  const attemptsByQuiz = new Map<string, QuizAttempt[]>()
   for (const attempt of (attempts || [])) {
     if (!attemptsByQuiz.has(attempt.quiz_id)) {
       attemptsByQuiz.set(attempt.quiz_id, [])
     }
-    attemptsByQuiz.get(attempt.quiz_id)!.push(attempt)
+    attemptsByQuiz.get(attempt.quiz_id)!.push(attempt as QuizAttempt)
   }
 
-  const levelMap = new Map((levels || []).map((l: any) => [l.id, l]))
-
-  const quizzesWithStatus = (quizzes || []).map((quiz: any) => {
+  const quizzesWithStatus = (quizzes || [] as QuizWithCount[]).map((quiz) => {
     const quizAttempts = attemptsByQuiz.get(quiz.id) || []
     const bestAttempt = quizAttempts.length > 0
-      ? quizAttempts.reduce((best: any, a: any) => a.score > best.score ? a : best)
+      ? quizAttempts.reduce((best, a) => a.score > best.score ? a : best)
       : null
     
     return {
@@ -55,14 +63,16 @@ export default async function QuizPage() {
         ? (bestAttempt.passed ? 'passed' : 'failed')
         : 'not_taken',
       bestScore: bestAttempt ? bestAttempt.score : null,
-      questionCount: (quiz as any).quiz_questions?.[0]?.count || 5,
+      questionCount: quiz.quiz_questions?.[0]?.count || 5,
     }
   })
 
-  const quizzesByLevel = (levels || []).map((level: any) => ({
+  const typedLevels = (levels || []) as LearningLevel[]
+
+  const quizzesByLevel = typedLevels.map((level) => ({
     ...level,
-    quizzes: quizzesWithStatus.filter((q: any) => q.level_id === level.id),
-  })).filter((l: any) => l.quizzes.length > 0)
+    quizzes: quizzesWithStatus.filter((q) => q.level_id === level.id),
+  })).filter((l) => l.quizzes.length > 0)
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6">
@@ -74,7 +84,7 @@ export default async function QuizPage() {
       </div>
 
       <div className="flex flex-col gap-8">
-        {quizzesByLevel.map((level: any) => (
+        {quizzesByLevel.map((level) => (
           <div key={level.id} className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <span
@@ -84,7 +94,7 @@ export default async function QuizPage() {
               {level.title}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {level.quizzes.map((quiz: any) => (
+              {level.quizzes.map((quiz) => (
                 <Card
                   key={quiz.id}
                   className="transition-all hover:border-primary/50"

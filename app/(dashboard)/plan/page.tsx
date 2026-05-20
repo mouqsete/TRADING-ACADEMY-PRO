@@ -18,23 +18,28 @@ export default function PlanPage() {
   const [plans, setPlans] = React.useState<TradePlan[]>([])
   const [loading, setLoading] = React.useState(true)
 
-  async function loadPlans() {
-    setLoading(true)
-    const result = await getTradePlans()
-    if (result.success && result.data) {
-      setPlans(result.data)
-    }
-    setLoading(false)
-  }
-
+  const hasLoaded = React.useRef(false)
   React.useEffect(() => {
-    loadPlans()
+    if (hasLoaded.current) return
+    hasLoaded.current = true
+    async function init() {
+      setLoading(true)
+      const result = await getTradePlans()
+      if (result.success && result.data) {
+        setPlans(result.data)
+      }
+      setLoading(false)
+    }
+    void init()
   }, [])
 
   async function handleSubmit(formData: FormData) {
     const result = await createTradePlan(formData)
     if (result.success) {
-      await loadPlans()
+      const result2 = await getTradePlans()
+      if (result2.success && result2.data) {
+        setPlans(result2.data)
+      }
     }
     return result
   }
@@ -107,7 +112,7 @@ export default function PlanPage() {
                       </div>
                       <Button
                         variant="ghost"
-                        size="icon-xs"
+                        size="icon"
                         onClick={() => handleDelete(plan.id)}
                         className="text-muted-foreground hover:text-rose-400"
                       >

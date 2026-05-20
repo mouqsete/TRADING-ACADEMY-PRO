@@ -9,13 +9,18 @@ interface ZoneData {
 }
 
 interface SupportResistanceChartProps {
-  zones: ZoneData[]
+  zones?: ZoneData[]
   width?: number
   height?: number
 }
 
+const defaultZones: ZoneData[] = [
+  { price: 50, type: "support", label: "Support" },
+  { price: 70, type: "resistance", label: "Résistance" },
+]
+
 export function SupportResistanceChart({
-  zones,
+  zones = defaultZones,
   width = 320,
   height = 160,
 }: SupportResistanceChartProps) {

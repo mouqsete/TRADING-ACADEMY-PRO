@@ -21,7 +21,7 @@ export async function getLessonBySlug(slug: string) {
   
   if (!lesson) return null;
   
-  const level = (lesson as any).learning_levels;
+  const level = (lesson as Record<string, unknown>).learning_levels as Record<string, string> | null;
   
   // Get associated quiz
   const { data: quiz } = await supabase

@@ -42,8 +42,8 @@ export function JournalForm({ onSubmit }: JournalFormProps) {
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <div className="grid gap-6 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="market">Marché</Label>
           <Input
@@ -52,6 +52,9 @@ export function JournalForm({ onSubmit }: JournalFormProps) {
             placeholder="Ex: EUR/USD, BTC/USD"
             required
           />
+          <p className="text-xs text-muted-foreground">
+            Le marché sur lequel tu as pris position.
+          </p>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -88,6 +91,9 @@ export function JournalForm({ onSubmit }: JournalFormProps) {
             placeholder="Pourquoi as-tu pris ce trade ?"
             required
           />
+          <p className="text-xs text-muted-foreground">
+            Décris ton analyse et la stratégie utilisée.
+          </p>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -165,7 +171,7 @@ export function JournalForm({ onSubmit }: JournalFormProps) {
         <div className="flex flex-col gap-2">
           <Label htmlFor="emotion">Émotion ressentie</Label>
           <Select name="emotion" required>
-            <SelectTrigger>
+            <SelectTrigger className="w-full">
               <SelectValue placeholder="Choisir une émotion" />
             </SelectTrigger>
             <SelectContent>

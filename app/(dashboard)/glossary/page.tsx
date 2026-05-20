@@ -17,26 +17,27 @@ const difficultyFilters = [
 
 export default function GlossaryPage() {
   const [terms, setTerms] = React.useState<GlossaryTerm[]>([])
-  const [filtered, setFiltered] = React.useState<GlossaryTerm[]>([])
-  const [loading, setLoading] = React.useState(true)
   const [search, setSearch] = React.useState("")
   const [activeFilter, setActiveFilter] = React.useState("all")
+  const [isPending, setIsPending] = React.useState(true)
 
-  async function loadTerms() {
-    setLoading(true)
-    const result = await getGlossaryTerms()
-    if (result.success && result.data) {
-      setTerms(result.data)
-      setFiltered(result.data)
-    }
-    setLoading(false)
-  }
-
+  // Load data once on mount
+  const hasLoaded = React.useRef(false)
   React.useEffect(() => {
-    loadTerms()
+    if (hasLoaded.current) return
+    hasLoaded.current = true
+    async function init() {
+      const result = await getGlossaryTerms()
+      if (result.success && result.data) {
+        setTerms(result.data)
+      }
+      setIsPending(false)
+    }
+    void init()
   }, [])
 
-  React.useEffect(() => {
+  // Filtering using useMemo instead of useEffect
+  const filtered = React.useMemo(() => {
     let result = terms
 
     if (search.trim()) {
@@ -52,7 +53,7 @@ export default function GlossaryPage() {
       result = result.filter((t) => String(t.difficulty) === activeFilter)
     }
 
-    setFiltered(result)
+    return result
   }, [search, activeFilter, terms])
 
   return (
@@ -90,7 +91,7 @@ export default function GlossaryPage() {
         </div>
       </div>
 
-      {loading ? (
+      {isPending ? (
         <p className="text-sm text-muted-foreground">Chargement...</p>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed py-12">

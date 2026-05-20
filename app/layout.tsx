@@ -20,7 +20,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`${inter.variable} dark h-full`}>
+    <html
+      lang="fr"
+      className={`${inter.variable} dark h-full`}
+      suppressHydrationWarning
+    >
       <body
         className={`${inter.className} min-h-screen bg-background text-foreground antialiased`}
         suppressHydrationWarning
